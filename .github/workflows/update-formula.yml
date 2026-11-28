@@ -47,7 +47,9 @@ jobs:
           persist-credentials: false
 
       - name: Test release checksum and runtime validation
-        run: ./scripts/test-update-formula.sh
+        run: |
+          ./scripts/test-update-formula.sh
+          ./scripts/test-install-formula-ci.sh
 
       - name: Verify the release and prepare the Formula
         env:
@@ -62,9 +64,7 @@ jobs:
       - name: Install and test the Formula on macOS
         env:
           HOMEBREW_DEVELOPER: '1'
-        run: |
-          brew install --formula ./Formula/keeperd.rb
-          brew test ./Formula/keeperd.rb
+        run: ./scripts/install-formula-ci.sh
 
       - uses: actions/upload-artifact@v4
         with:
