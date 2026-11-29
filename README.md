@@ -18,7 +18,9 @@ keeperd init
 keeperd start
 ```
 
-Docker is not installed by this Formula. Install and start Docker Desktop or another compatible Docker runtime separately when KeepERD needs to reproduce schemas with PostgreSQL.
+Docker is not installed by this Formula. Install and start Docker Desktop or another compatible Docker runtime separately for schema replay. KeepERD 0.1.7 supports PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, CockroachDB, Oracle, and ClickHouse. Even SQLite schema replay uses an isolated temporary container, separate from the local SQLite workspace. PostgreSQL remains the default; choose an engine in the Sync interface or pass `--database=ENGINE` to `keeperd init` or `keeperd sync`. See the [supported engines and runtime requirements](https://github.com/craftdio/keeperd/blob/main/tools/local-erd/README.md#supported-schema-inputs).
+
+SQL Server replay requires an x86-64 Docker host and explicit acceptance of Microsoft's terms through `KEEPERD_ACCEPT_SQLSERVER_EULA=Y`. Oracle requires up to 3 GiB memory and its first startup can take several minutes. The formula does not download or start database images during installation.
 
 ## Upgrade
 
