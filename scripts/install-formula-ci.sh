@@ -17,6 +17,26 @@ esac
 cp "$ROOT/Formula/keeperd.rb" "$TAP_DIR/Formula/keeperd.rb"
 cmp "$ROOT/Formula/keeperd.rb" "$TAP_DIR/Formula/keeperd.rb"
 
+# Inspect this exact registered candidate on both macOS runner architectures.
+# Simulate Linux resolution without installing Linux packages on the Mac.
+MAC_DEPS=$(HOMEBREW_NO_AUTO_UPDATE=1 brew deps --direct --formula craftdio/keeperd/keeperd)
+if printf '%s\n' "$MAC_DEPS" | grep -Eq '(^|/)git$'; then
+  echo 'macOS formula must not depend on Homebrew Git.' >&2
+  exit 1
+fi
+if ! printf '%s\n' "$MAC_DEPS" | grep -Eq '(^|/)gh$'; then
+  echo 'macOS formula must retain GitHub CLI.' >&2
+  exit 1
+fi
+LINUX_DEPS=$(HOMEBREW_NO_AUTO_UPDATE=1 brew deps --direct --formula --os=linux craftdio/keeperd/keeperd)
+for DEPENDENCY in git gh; do
+  if ! printf '%s\n' "$LINUX_DEPS" | grep -Eq "(^|/)$DEPENDENCY\$"; then
+    echo "Linux formula must retain $DEPENDENCY." >&2
+    exit 1
+  fi
+done
+/usr/bin/git --version
+
 # Keep the verified candidate in place while testing it by its registered name.
 HOMEBREW_NO_AUTO_UPDATE=1 brew install --formula craftdio/keeperd/keeperd
 HOMEBREW_NO_AUTO_UPDATE=1 brew test craftdio/keeperd/keeperd

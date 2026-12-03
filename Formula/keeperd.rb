@@ -6,7 +6,7 @@ class Keeperd < Formula
   license "AGPL-3.0-only"
 
   depends_on "gh"
-  depends_on "git"
+  uses_from_macos "git"
 
   on_macos do
     on_arm do

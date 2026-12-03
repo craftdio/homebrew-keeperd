@@ -15,6 +15,16 @@ printf '%s\n' "$*" >> "$KEEPERD_INSTALL_TEST_LOG"
 case "$*" in
   'tap craftdio/keeperd') ;;
   '--repository craftdio/keeperd') printf '%s\n' "$KEEPERD_INSTALL_TEST_TAP" ;;
+  'deps --direct --formula craftdio/keeperd/keeperd')
+    test "$HOMEBREW_NO_AUTO_UPDATE" = 1
+    printf 'gh\n'
+    if [ "${KEEPERD_INSTALL_TEST_MAC_GIT:-}" = 1 ]; then printf 'git\n'; fi
+    ;;
+  'deps --direct --formula --os=linux craftdio/keeperd/keeperd')
+    test "$HOMEBREW_NO_AUTO_UPDATE" = 1
+    printf 'gh\n'
+    if [ "${KEEPERD_INSTALL_TEST_NO_LINUX_GIT:-}" != 1 ]; then printf 'git\n'; fi
+    ;;
   'install --formula craftdio/keeperd/keeperd'|'test craftdio/keeperd/keeperd')
     test "$HOMEBREW_NO_AUTO_UPDATE" = 1
     cmp "$KEEPERD_INSTALL_TEST_CANDIDATE" "$KEEPERD_INSTALL_TEST_TAP/Formula/keeperd.rb"
@@ -36,8 +46,19 @@ CI=true GITHUB_ACTIONS=true sh "$FIXTURE/repo with spaces/scripts/install-formul
 cat > "$FIXTURE/expected.log" <<'LOG'
 tap craftdio/keeperd
 --repository craftdio/keeperd
+deps --direct --formula craftdio/keeperd/keeperd
+deps --direct --formula --os=linux craftdio/keeperd/keeperd
 install --formula craftdio/keeperd/keeperd
 test craftdio/keeperd/keeperd
 LOG
 cmp "$FIXTURE/expected.log" "$FIXTURE/brew.log"
+for SCENARIO in MAC_GIT NO_LINUX_GIT; do
+  : > "$FIXTURE/brew.log"
+  if env "KEEPERD_INSTALL_TEST_$SCENARIO=1" CI=true GITHUB_ACTIONS=true sh "$FIXTURE/repo with spaces/scripts/install-formula-ci.sh" > "$FIXTURE/rejected-$SCENARIO.log" 2>&1; then
+    echo "Installer accepted invalid dependency policy $SCENARIO." >&2; exit 1
+  fi
+  if grep -Eq '^(install|test) ' "$FIXTURE/brew.log"; then
+    echo 'Package operation ran after a dependency policy failure.' >&2; exit 1
+  fi
+done
 echo 'Formula CI installer: verified bytes, qualified tap name, paths with spaces, and non-CI guard passed.'
