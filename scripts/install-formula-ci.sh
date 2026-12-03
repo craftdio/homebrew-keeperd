@@ -17,6 +17,12 @@ esac
 cp "$ROOT/Formula/keeperd.rb" "$TAP_DIR/Formula/keeperd.rb"
 cmp "$ROOT/Formula/keeperd.rb" "$TAP_DIR/Formula/keeperd.rb"
 
+# Dependency inspection loads Ruby before installation can establish trust.
+# Authorize only these verified candidate bytes, never the whole tap.
+if HOMEBREW_NO_AUTO_UPDATE=1 brew help trust >/dev/null 2>&1; then
+  HOMEBREW_NO_AUTO_UPDATE=1 brew trust --formula craftdio/keeperd/keeperd
+fi
+
 # Inspect this exact registered candidate on both macOS runner architectures.
 # Simulate Linux resolution without installing Linux packages on the Mac.
 MAC_DEPS=$(HOMEBREW_NO_AUTO_UPDATE=1 brew deps --direct --formula craftdio/keeperd/keeperd)
