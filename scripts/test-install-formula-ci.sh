@@ -22,15 +22,17 @@ case "$*" in
   'trust --formula craftdio/keeperd/keeperd')
     test "$HOMEBREW_NO_AUTO_UPDATE" = 1
     cmp "$KEEPERD_INSTALL_TEST_CANDIDATE" "$KEEPERD_INSTALL_TEST_TAP/Formula/keeperd.rb"
-    if [ "${KEEPERD_INSTALL_TEST_TRUST_FAIL:-}" = 1 ]; then exit 45; fi
+    if [ "${KEEPERD_INSTALL_TEST_TRUST_FAIL:-}" = 1 ]; then echo 'Formula trust denied for test.' >&2; exit 45; fi
     ;;
   'deps --direct --formula craftdio/keeperd/keeperd')
     test "$HOMEBREW_NO_AUTO_UPDATE" = 1
+    cmp "$KEEPERD_INSTALL_TEST_CANDIDATE" "$KEEPERD_INSTALL_TEST_TAP/Formula/keeperd.rb"
     printf 'gh\n'
     if [ "${KEEPERD_INSTALL_TEST_MAC_GIT:-}" = 1 ]; then printf 'git\n'; fi
     ;;
   'deps --direct --formula --os=linux craftdio/keeperd/keeperd')
     test "$HOMEBREW_NO_AUTO_UPDATE" = 1
+    cmp "$KEEPERD_INSTALL_TEST_CANDIDATE" "$KEEPERD_INSTALL_TEST_TAP/Formula/keeperd.rb"
     printf 'gh\n'
     if [ "${KEEPERD_INSTALL_TEST_NO_LINUX_GIT:-}" != 1 ]; then printf 'git\n'; fi
     ;;
@@ -71,6 +73,16 @@ for SCENARIO in MAC_GIT NO_LINUX_GIT TRUST_FAIL; do
   if grep -Eq '^(install|test) ' "$FIXTURE/brew.log"; then
     echo 'Package operation ran after a dependency policy failure.' >&2; exit 1
   fi
+  case "$SCENARIO" in
+    MAC_GIT) grep -Fq 'macOS formula must not depend on Homebrew Git.' "$FIXTURE/rejected-$SCENARIO.log" ;;
+    NO_LINUX_GIT) grep -Fq 'Linux formula must retain git.' "$FIXTURE/rejected-$SCENARIO.log" ;;
+    TRUST_FAIL)
+      grep -Fq 'Formula trust denied for test.' "$FIXTURE/rejected-$SCENARIO.log"
+      if grep -Eq '^deps ' "$FIXTURE/brew.log"; then
+        echo 'Dependency inspection ran after trust was rejected.' >&2; exit 1
+      fi
+      ;;
+  esac
 done
 : > "$FIXTURE/brew.log"
 KEEPERD_INSTALL_TEST_NO_TRUST=1 CI=true GITHUB_ACTIONS=true sh "$FIXTURE/repo with spaces/scripts/install-formula-ci.sh"
