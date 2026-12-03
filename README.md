@@ -42,6 +42,8 @@ keeperd start
 
 On macOS the formula uses system/Command Line Tools Git rather than upgrading shared Homebrew Git as a direct dependency. Linux retains the Git formula dependency; both platforms retain GitHub CLI. This does not change global Git settings or remove a separately installed Git, and unrelated applications may still request credential permissions.
 
+Homebrew Git installed only as an older dependency may become eligible for later automatic removal. To preserve it during this upgrade, use `HOMEBREW_NO_AUTOREMOVE=1 brew upgrade craftdio/keeperd/keeperd`; manage your preferred Git installation separately. See [Homebrew's environment options](https://docs.brew.sh/Manpage#environment).
+
 Keep the original browser address/port for the first upgraded visit so existing IndexedDB data can migrate automatically. Each original browser/profile must visit once; originals are preserved. The latest complete ERD is selected by its saved timestamp. See the [migration and recovery guide](https://github.com/craftdio/keeperd/blob/main/tools/local-erd/SQLITE.md).
 
 ## Maintainers
@@ -58,3 +60,5 @@ ruby -c Formula/keeperd.rb
 ```
 
 The updater also reads the exact Node engine from the verified release archive and rejects a formula whose four runtime resources use another version. A Node upgrade requires explicitly updating all resource URLs/checksums and rerunning the installation and SQLite persistence tests.
+
+The current installation matrix verifies macOS ARM64 and Intel. Linux dependencies are resolved with `--os=linux` on those runners; actual Linux installation is outside this matrix.
