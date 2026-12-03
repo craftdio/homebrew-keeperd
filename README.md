@@ -18,9 +18,17 @@ keeperd init
 keeperd start
 ```
 
-Docker is not installed by this Formula. Install and start Docker Desktop or another compatible Docker runtime separately for schema replay. KeepERD 0.1.7 supports PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, CockroachDB, Oracle, and ClickHouse. Even SQLite schema replay uses an isolated temporary container, separate from the local SQLite workspace. PostgreSQL remains the default; choose an engine in the Sync interface or pass `--database=ENGINE` to `keeperd init` or `keeperd sync`. See the [supported engines and runtime requirements](https://github.com/craftdio/keeperd/blob/main/tools/local-erd/README.md#supported-schema-inputs).
+Docker is not installed by this Formula. Install and start Docker Desktop or another compatible Docker runtime separately for schema replay. KeepERD 0.1.8 supports PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, CockroachDB, Oracle, and ClickHouse. Even SQLite schema replay uses an isolated temporary container, separate from the local SQLite workspace. PostgreSQL remains the default; choose an engine in the Sync interface or pass `--database=ENGINE` to `keeperd init` or `keeperd sync`. See the [supported engines and runtime requirements](https://github.com/craftdio/keeperd/blob/main/tools/local-erd/README.md#supported-schema-inputs).
 
 SQL Server replay requires an x86-64 Docker host and explicit acceptance of Microsoft's terms through `KEEPERD_ACCEPT_SQLSERVER_EULA=Y`. Oracle requires up to 3 GiB memory and its first startup can take several minutes. The formula does not download or start database images during installation.
+
+## AI business maps
+
+Open Domain layout to choose a connection and an available model, generate a complete ERD preview, refine it and apply explicitly. Use your own OpenAI/Anthropic/Gemini API key or an installed, authenticated supported Codex/Claude Code/Antigravity CLI. No shared AI key is included. GUI login or installation alone does not guarantee CLI account access; the app displays unavailable connections and guidance. Provider charges and account limits belong to your selected connection. Row data is not sent.
+
+KeepERD 0.1.8 also improves native Atlas/Flyway/Alembic replay, explicit database-detection feedback and JSON layout import. See the [0.1.8 release notes](https://github.com/craftdio/keeperd/releases/tag/v0.1.8) for compatibility and validation limits.
+
+New unexpected errors are reported automatically through a packaged public Sentry ingestion DSN, independently of requested AI operations, with no in-app reporting toggle. Reports exclude schema/SQL, repository identifiers, user paths and credentials. Sentry receives the connection IP and may derive location; configured scrubbing removes stored IP/identity fields. Operators can disable external reporting for a process with `KEEPERD_SENTRY_DSN=''`. See the [diagnostic contract](https://github.com/craftdio/keeperd/blob/v0.1.8/tools/local-erd/DIAGNOSTICS.md). No management token is distributed.
 
 ## Upgrade
 
@@ -31,6 +39,10 @@ brew upgrade craftdio/keeperd/keeperd
 keeperd --version
 keeperd start
 ```
+
+On macOS the formula uses system/Command Line Tools Git rather than upgrading shared Homebrew Git as a direct dependency. Linux retains the Git formula dependency; both platforms retain GitHub CLI. This does not change global Git settings or remove a separately installed Git, and unrelated applications may still request credential permissions.
+
+Homebrew Git installed only as an older dependency may become eligible for later automatic removal. To preserve it during this upgrade, use `HOMEBREW_NO_AUTOREMOVE=1 brew upgrade craftdio/keeperd/keeperd`; manage your preferred Git installation separately. See [Homebrew's environment options](https://docs.brew.sh/Manpage#environment).
 
 Keep the original browser address/port for the first upgraded visit so existing IndexedDB data can migrate automatically. Each original browser/profile must visit once; originals are preserved. The latest complete ERD is selected by its saved timestamp. See the [migration and recovery guide](https://github.com/craftdio/keeperd/blob/main/tools/local-erd/SQLITE.md).
 
@@ -48,3 +60,5 @@ ruby -c Formula/keeperd.rb
 ```
 
 The updater also reads the exact Node engine from the verified release archive and rejects a formula whose four runtime resources use another version. A Node upgrade requires explicitly updating all resource URLs/checksums and rerunning the installation and SQLite persistence tests.
+
+The current installation matrix verifies macOS ARM64 and Intel. Linux dependencies are resolved with `--os=linux` on those runners; actual Linux installation is outside this matrix.

@@ -1,12 +1,12 @@
 class Keeperd < Formula
   desc "Local ERD synchronization CLI for KeepERD"
   homepage "https://github.com/craftdio/keeperd"
-  url "https://github.com/craftdio/keeperd/releases/download/v0.1.7/keeperd-v0.1.7.tar.gz"
-  sha256 "d696ccdf7a529695fc5b55360334f62a309bf7dd5e378075dd1664edeeaf94cb"
+  url "https://github.com/craftdio/keeperd/releases/download/v0.1.8/keeperd-v0.1.8.tar.gz"
+  sha256 "0fb4d0f8716be3e2f3ed77e15294abce4a0739d498a7f9d1ed763e5d4f0e8c86"
   license "AGPL-3.0-only"
 
   depends_on "gh"
-  depends_on "git"
+  uses_from_macos "git"
 
   on_macos do
     on_arm do
